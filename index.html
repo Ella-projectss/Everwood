@@ -4,127 +4,92 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Assistente de Everwood</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
-/* ====== (SEU CSS ORIGINAL INTACTO) ====== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --cream: #F5EDD8; --ink: #1C1008; --ink-mid: #3C2810; --ink-light: #7A5C38;
-  --gold: #B8902A; --gold-light: #D4B060; --gold-pale: #EAD898;
-  --border: rgba(184,144,42,0.25); --border-strong: rgba(184,144,42,0.5);
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#F5EDD8;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
 }
-html, body { height: 100%; background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; overflow: hidden; }
-/* (mantive seu CSS inteiro, não mexi em nada) */
+#messages{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+}
+.msg{margin-bottom:15px;}
+.msg-label{font-size:12px;opacity:0.6;}
+.bubble{
+  background:white;
+  padding:10px 14px;
+  border-radius:12px;
+  max-width:70%;
+}
+.user .bubble{background:#B8902A;color:white;margin-left:auto;}
+#input-area{
+  display:flex;
+  padding:10px;
+  border-top:1px solid #ccc;
+  background:white;
+}
+#input{
+  flex:1;
+  padding:10px;
+  font-size:16px;
+}
+button{
+  padding:10px 15px;
+  font-size:16px;
+}
 </style>
 </head>
 
 <body>
-<!-- ====== (SEU HTML ORIGINAL INTACTO) ====== -->
-<!-- NÃO MUDE NADA AQUI -->
+
+<div id="messages"></div>
+
+<div id="input-area">
+  <input id="input" placeholder="Digite algo..." />
+  <button onclick="send()">Enviar</button>
+</div>
 
 <script>
-/* ====== FUNÇÕES ORIGINAIS QUE JÁ EXISTIAM ====== */
-/* Colei aqui só as que o site usa */
-
-let isLoading = false;
-
-function addMessage(role,text) {
+function addMessage(role,text){
   const el=document.getElementById('messages');
-  const div=document.createElement('div'); div.className=`msg ${role}`;
-  const label=document.createElement('div'); label.className='msg-label';
+  const div=document.createElement('div');
+  div.className='msg '+role;
+  const label=document.createElement('div');
+  label.className='msg-label';
   label.textContent=role==='user'?'você':'assistente de everwood';
-  const bubble=document.createElement('div'); bubble.className='bubble'; bubble.textContent=text;
-  div.appendChild(label); div.appendChild(bubble); el.appendChild(div); el.scrollTop=el.scrollHeight;
+  const bubble=document.createElement('div');
+  bubble.className='bubble';
+  bubble.textContent=text;
+  div.appendChild(label);
+  div.appendChild(bubble);
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
 }
 
-function addTyping() {
-  const el=document.getElementById('messages');
-  const div=document.createElement('div'); div.className='msg assistant';
-  const label=document.createElement('div'); label.className='msg-label'; label.textContent='assistente de everwood';
-  const bubble=document.createElement('div'); bubble.className='typing-bubble';
-  bubble.innerHTML='<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
-  div.appendChild(label); div.appendChild(bubble); el.appendChild(div); el.scrollTop=el.scrollHeight;
-  return div;
+function generateEverwoodReply(text){
+  text=text.toLowerCase();
+  if(text.includes("fake dating")){
+    return "Owen encosta no armário ao lado do de Celine, próximo demais de propósito...";
+  }
+  return "Celine cruza os braços, observando Owen com aquele olhar ilegível.";
 }
 
-/* ====== NOVA FUNÇÃO SEND (SEM API) ====== */
-async function send() {
-  const input = document.getElementById('input');
-  const text = input.value.trim();
-  if(!text) return;
-
-  input.value = '';
-
-  const welcome = document.getElementById('welcome');
-  if (welcome) welcome.remove();
-
-  addMessage('user', text);
-  const typingEl = addTyping();
-
-  setTimeout(() => {
-    typingEl.remove();
-    const reply = generateEverwoodReply(text);
-    addMessage('assistant', reply);
-  }, 900);
-}
-
-/* ====== CÉREBRO DA "IA" ====== */
-function generateEverwoodReply(text) {
-  text = text.toLowerCase();
-
-  if(text.includes("fake dating")) {
-    return `Owen encosta no armário ao lado do de Celine, próximo demais de propósito.
-
-— Relaxa — ele murmura. — Se alguém perguntar, a gente está muito apaixonado.
-
-Ela não olha para ele. Ajusta o próprio colar como se aquilo exigisse toda a concentração do mundo.
-
-— Então tenta parecer menos satisfeito com isso, Sinclair.
-
-Mas o canto da boca dela trai o esforço.`;
-  }
-
-  if(text.includes("slow burn")) {
-    return `Owen percebe primeiro no silêncio.
-
-No jeito que ela não precisa falar nada para que ele entenda exatamente o que Celine está pensando.
-
-E isso o irrita.
-
-Porque entender alguém assim não faz parte do plano.`;
-  }
-
-  if(text.includes("celeste")) {
-    return `— Você está gostando dele — Celeste diz, jogada na cama da irmã.
-
-Celine fecha o livro devagar.
-
-— Eu gosto de muitas coisas, Celeste. Livros, silêncio, pessoas que não falam demais.
-
-— Ele fala demais.
-
-— Exatamente.`;
-  }
-
-  if(text.includes("próximo capítulo") || text.includes("continuar")) {
-    return `Na manhã seguinte à festa, a Academia Starlight parece silenciosa demais.
-
-Celine atravessa o corredor como se nada tivesse acontecido.
-
-Owen já está lá.
-
-Esperando.`;
-  }
-
-  return `Celine cruza os braços, observando Owen com aquele olhar ilegível.
-
-— Você sempre chega assim, sem ser convidado?
-
-— Só quando a companhia vale a pena — ele responde.
-
-Ela sustenta o olhar por tempo demais.
-
-Tempo suficiente para que nenhum dos dois consiga fingir que aquilo não significou nada.`;
+function send(){
+  const input=document.getElementById('input');
+  const text=input.value.trim();
+  if(!text)return;
+  addMessage('user',text);
+  input.value='';
+  setTimeout(()=>{
+    const reply=generateEverwoodReply(text);
+    addMessage('assistant',reply);
+  },600);
 }
 </script>
 
